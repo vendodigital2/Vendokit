@@ -10,7 +10,9 @@ export async function POST(request:Request){
  try{stripe=getStripe();siteUrl=getSiteUrl();}catch{return NextResponse.json({error:'Le paiement Stripe n’est pas encore configuré.'},{status:503});}
  const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:'Vérifie les champs du formulaire.'},{status:400});
  const {type,title,description,audience,style,whatsapp,deadline}=parsed.data;
- const {data:order,error}=await supabase.from('custom_orders').insert({user_id:user.id,request_type:type,title,description,target_audience:audience,style,whatsapp,desired_deadline:deadline||null,price_fcfa:1000,status:'pending_payment'}).select('id,price_fcfa').single();
+ const {data:priceSetting}=await supabase.from('site_settings').select('value').eq('key','custom_order_price').maybeSingle();
+ const orderPrice=Number(priceSetting?.value??1000);
+ const {data:order,error}=await supabase.from('custom_orders').insert({user_id:user.id,request_type:type,title,description,target_audience:audience,style,whatsapp,desired_deadline:deadline||null,price_fcfa:orderPrice,status:'pending_payment'}).select('id,price_fcfa').single();
  if(error||!order)return NextResponse.json({error:'Impossible de créer la commande.'},{status:400});
  try{
   const session=await stripe.checkout.sessions.create({mode:'payment',payment_method_types:['card'],line_items:[{price_data:{currency:'xof',unit_amount:Number(order.price_fcfa),product_data:{name:'Commande personnalisée Vendokit — '+title}},quantity:1}],client_reference_id:order.id,metadata:{custom_order_id:order.id,user_id:user.id},success_url:siteUrl+'/paiement/verification?session_id={CHECKOUT_SESSION_ID}',cancel_url:siteUrl+'/paiement/annule?custom_order_id='+order.id});
