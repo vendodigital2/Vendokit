@@ -26,6 +26,12 @@ export async function POST(request:Request){
   let userId:string|undefined;let title='Commande Vendokit';let amount=Number(session.amount_total||0);
   if(orderId){const {data}=await supabase.from('orders').select('user_id,total_fcfa,order_items(products(title))').eq('id',orderId).maybeSingle();userId=data?.user_id;amount=Number(data?.total_fcfa||amount);title=(data?.order_items as any)?.[0]?.products?.title||title;}
   else if(customOrderId){const {data}=await supabase.from('custom_orders').select('user_id,title,price_fcfa').eq('id',customOrderId).maybeSingle();userId=data?.user_id;amount=Number(data?.price_fcfa||amount);title=data?.title||title;}
+  if(orderId){
+   const {data:commissions}=await supabase.from('referrals').select('referrer_id,commission_fcfa').eq('order_id',orderId);
+   for(const commission of commissions||[]){
+    await supabase.from('notifications').insert({user_id:commission.referrer_id,type:'referral_commission_pending',title:'Commission de parrainage enregistrée',body:'Une commission de '+new Intl.NumberFormat('fr-FR').format(commission.commission_fcfa)+' FCFA est en attente de validation.'});
+   }
+  }
   if(userId){
    await supabase.from('notifications').insert({user_id:userId,type:'payment_confirmed',title:'Paiement confirmé',body:'Ton paiement de '+new Intl.NumberFormat('fr-FR').format(amount)+' FCFA est confirmé.'});
    const {data:userData}=await supabase.auth.admin.getUserById(userId);
