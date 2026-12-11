@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function PaymentCancelled(){return <main className="auth-shell"><section className="auth-card"><Link href="/" className="brand">Vendokit</Link><h1>Paiement interrompu</h1><p>Aucun accès n’a été accordé. Tu peux revenir au catalogue et relancer le paiement quand tu le souhaites.</p><Link className="cta" href="/catalogue">Retour au catalogue</Link></section></main>;}
