@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getSiteUrl,getStripe } from '@/lib/payments/stripe';
-const schema=z.object({product_id:z.string().uuid()});
+const schema=z.object({product_id:z.string().uuid(),coupon_code:z.string().trim().max(80).optional()});
 type OrderRow={order_id:string;total_fcfa:number;product_title:string};
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
@@ -10,7 +10,7 @@ export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:'Produit invalide.'},{status:400});
  let stripe:ReturnType<typeof getStripe>;let siteUrl:string;
  try{stripe=getStripe();siteUrl=getSiteUrl();}catch{return NextResponse.json({error:'Le paiement Stripe n’est pas encore configuré.'},{status:503});}
- const {data,error}=await supabase.rpc('create_stripe_order',{p_product_id:parsed.data.product_id});
+ const {data,error}=await supabase.rpc('create_stripe_order',{p_product_id:parsed.data.product_id,p_coupon_code:parsed.data.coupon_code||null});
  const order=(Array.isArray(data)?data[0]:data) as OrderRow|null;
  if(error||!order)return NextResponse.json({error:'Impossible de préparer la commande.'},{status:400});
  try{
