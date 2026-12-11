@@ -1,0 +1,1 @@
+create policy "buyer can read owned asset metadata" on public.product_assets for select to authenticated using(exists(select 1 from public.purchases p where p.product_id=product_assets.product_id and p.user_id=auth.uid() and p.revoked_at is null));
