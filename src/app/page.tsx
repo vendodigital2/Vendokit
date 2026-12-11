@@ -15,6 +15,6 @@ export default function HomePage() {
       <article><b>5 affiches publicitaires</b><p>Cinq visuels distincts pour présenter le produit et le partager auprès de ton audience.</p></article>
       <article><b>3 vidéos promotionnelles</b><p>Trois vidéos pour varier tes publications et faire connaître ton offre.</p></article>
     </div></section>
-    <footer>© {new Date().getFullYear()} Vendokit</footer>
+    <footer>© {new Date().getFullYear()} Vendokit · <Link href="/conditions-generales">Conditions générales</Link> · <Link href="/confidentialite">Confidentialité</Link> · <Link href="/mentions-legales">Mentions légales</Link> · <Link href="/contact">Contact</Link></footer>
   </main>;
 }
