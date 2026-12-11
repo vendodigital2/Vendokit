@@ -1,0 +1,5 @@
+import {NextResponse} from 'next/server';
+import {z} from 'zod';
+import {createClient} from '@/lib/supabase/server';
+const schema=z.object({active:z.boolean()});
+export async function PATCH(request:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Connexion requise.'},{status:401});const {data:profile}=await supabase.from('profiles').select('role,is_active').eq('id',user.id).maybeSingle();if(profile?.role!=='admin'||!profile.is_active)return NextResponse.json({error:'Accès administrateur requis.'},{status:403});const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:'État invalide.'},{status:400});const {error}=await supabase.from('coupons').update({active:parsed.data.active}).eq('id',id);if(error)return NextResponse.json({error:'Modification impossible.'},{status:400});await supabase.from('audit_log').insert({admin_id:user.id,action:'coupon.activation_changed',target_type:'coupon',target_id:id,details:parsed.data});return NextResponse.json({updated:true});}
