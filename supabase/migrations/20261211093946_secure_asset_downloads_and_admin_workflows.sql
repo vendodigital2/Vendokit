@@ -1,0 +1,5 @@
+create policy "admin manage custom orders" on public.custom_orders for update to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy "admin manage custom files" on public.custom_order_files for all to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy "admin manage custom messages" on public.custom_order_messages for all to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy "buyer read private product assets" on storage.objects for select to authenticated using(bucket_id='product-private' and exists(select 1 from public.product_assets a join public.purchases p on p.product_id=a.product_id where a.storage_path=name and p.user_id=auth.uid() and p.revoked_at is null));
+create policy "owner read private deliveries" on storage.objects for select to authenticated using(bucket_id='delivery-private' and exists(select 1 from public.custom_order_files f join public.custom_orders c on c.id=f.custom_order_id where f.storage_path=name and c.user_id=auth.uid() and c.status in('delivered','completed')));
