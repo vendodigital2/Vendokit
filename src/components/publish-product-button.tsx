@@ -1,0 +1,3 @@
+'use client';
+import {useState} from 'react';
+export function PublishProductButton({id}:{id:string}){const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');async function publish(){setBusy(true);setMessage('');const r=await fetch('/api/admin/produits/'+id+'/publier',{method:'POST'});const d=await r.json();setMessage(r.ok?'Produit publié dans le catalogue.':d.error||'Publication impossible.');setBusy(false);if(r.ok)location.reload();}return <div><button className="cta auth-submit" disabled={busy} onClick={()=>void publish()}>{busy?'Vérification…':'Publier le produit'}</button>{message&&<p role="status" className="auth-notice">{message}</p>}</div>;}
