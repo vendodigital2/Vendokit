@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound,redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { ReferralStatus } from '@/components/referral-status';
+import { ReviewModeration } from '@/components/review-moderation';
 export const revalidate=0;
 const sections:Record<string,{title:string,table:string,columns:string[]}> = {
  ventes:{title:'Ventes',table:'orders',columns:['id','user_id','status','total_fcfa','created_at']},
