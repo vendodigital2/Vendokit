@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "Vendokit",
+  "short_name": "Vendokit",
+  "description": "Achète tes produits digitaux avec leur kit publicitaire prêt à revendre.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1D4ED8",
+  "icons": []
+}
