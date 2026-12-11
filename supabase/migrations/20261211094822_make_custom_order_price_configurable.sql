@@ -1,0 +1,1 @@
+drop policy if exists "create custom order" on public.custom_orders; create policy "create custom order" on public.custom_orders for insert to authenticated with check(user_id=auth.uid() and status='pending_payment' and price_fcfa=coalesce((select (value #>> '{}')::bigint from public.site_settings where key='custom_order_price'),1000));
