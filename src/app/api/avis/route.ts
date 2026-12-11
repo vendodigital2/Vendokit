@@ -1,0 +1,5 @@
+import {NextResponse} from 'next/server';
+import {z} from 'zod';
+import {createClient} from '@/lib/supabase/server';
+const schema=z.object({product_id:z.string().uuid(),rating:z.number().int().min(1).max(5),body:z.string().trim().min(5).max(2000)});
+export async function POST(request:Request){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Connecte-toi pour donner ton avis.'},{status:401});const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:'Avis invalide.'},{status:400});const {error}=await supabase.from('reviews').insert({user_id:user.id,...parsed.data,status:'pending'});if(error)return NextResponse.json({error:error.code==='23505'?'Tu as déjà laissé un avis pour ce produit.':'Avis réservé aux acheteurs confirmés.'},{status:400});return NextResponse.json({submitted:true},{status:201});}
