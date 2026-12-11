@@ -3,13 +3,15 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getSiteUrl,getStripe } from '@/lib/payments/stripe';
 const schema=z.object({product_id:z.string().uuid()});
+type OrderRow={order_id:string;total_fcfa:number;product_title:string};
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
  if(!user)return NextResponse.json({error:'Connecte-toi avant de payer.'},{status:401});
  const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:'Produit invalide.'},{status:400});
  let stripe:ReturnType<typeof getStripe>;let siteUrl:string;
  try{stripe=getStripe();siteUrl=getSiteUrl();}catch{return NextResponse.json({error:'Le paiement Stripe n’est pas encore configuré.'},{status:503});}
- const {data:order,error}=await supabase.rpc('create_stripe_order',{p_product_id:parsed.data.product_id}).maybeSingle();
+ const {data,error}=await supabase.rpc('create_stripe_order',{p_product_id:parsed.data.product_id});
+ const order=(Array.isArray(data)?data[0]:data) as OrderRow|null;
  if(error||!order)return NextResponse.json({error:'Impossible de préparer la commande.'},{status:400});
  try{
   const session=await stripe.checkout.sessions.create({mode:'payment',payment_method_types:['card'],line_items:[{price_data:{currency:'xof',unit_amount:Number(order.total_fcfa),product_data:{name:order.product_title}},quantity:1}],client_reference_id:order.order_id,metadata:{order_id:order.order_id,user_id:user.id},success_url:siteUrl+'/paiement/verification?session_id={CHECKOUT_SESSION_ID}',cancel_url:siteUrl+'/paiement/annule?order_id='+order.order_id});
