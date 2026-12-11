@@ -1,0 +1,3 @@
+'use client';
+import {useState} from 'react';
+export function CouponToggle({id,active}:{id:string;active:boolean}){const [enabled,setEnabled]=useState(active);const [busy,setBusy]=useState(false);async function toggle(){setBusy(true);const r=await fetch('/api/admin/coupons/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:!enabled})});setBusy(false);if(r.ok)setEnabled(!enabled);}return <button className="auth-google" disabled={busy} onClick={()=>void toggle()}>{enabled?'Désactiver':'Activer'}</button>;}
