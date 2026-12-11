@@ -1,0 +1,3 @@
+'use client';
+import {useState} from 'react';
+export function ReviewModeration({id,status}:{id:string;status:string}){const [value,setValue]=useState(status);const [busy,setBusy]=useState(false);async function save(){setBusy(true);const r=await fetch('/api/admin/avis/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:value})});setBusy(false);if(r.ok)location.reload();}return <div><select value={value} onChange={e=>setValue(e.target.value)}><option value="pending">En attente</option><option value="published">Publié</option><option value="hidden">Masqué</option></select><button className="auth-google" disabled={busy||value===status} onClick={()=>void save()}>Enregistrer</button></div>;}
