@@ -1,0 +1,9 @@
+drop policy if exists "update unpaid custom order" on public.custom_orders;
+create policy "update unpaid custom order" on public.custom_orders for update to authenticated using(user_id=auth.uid() and status='pending_payment') with check(user_id=auth.uid() and status='pending_payment' and price_fcfa=1000);
+drop policy if exists "mark own notifications" on public.notifications;
+revoke update on public.notifications from authenticated;
+grant update(read_at) on public.notifications to authenticated;
+create policy "admin audit insert" on public.audit_log for insert to authenticated with check(public.is_admin() and admin_id=auth.uid());
+create policy "buyer download log insert" on public.product_download_events for insert to authenticated with check(user_id=auth.uid() and exists(select 1 from public.product_assets a join public.purchases p on p.product_id=a.product_id where a.id=product_asset_id and p.user_id=auth.uid() and p.revoked_at is null));
+create policy "owner custom reference metadata insert" on public.custom_order_files for insert to authenticated with check(author_id=auth.uid() and file_kind='reference' and exists(select 1 from public.custom_orders c where c.id=custom_order_id and c.user_id=auth.uid() and c.status='pending_payment'));
+create or replace function public.guard_profile_update() returns trigger language plpgsql set search_path=public as $$ begin if auth.uid() is not null and (new.role is distinct from old.role or new.is_active is distinct from old.is_active or new.referral_code is distinct from old.referral_code or new.referred_by is distinct from old.referred_by) then raise exception 'Modification interdite'; end if; new.updated_at=now(); return new; end; $$;
