@@ -1,0 +1,6 @@
+import Link from 'next/link';
+import {redirect} from 'next/navigation';
+import {createClient} from '@/lib/supabase/server';
+import {CategoryManager} from '@/components/category-manager';
+export const revalidate=0;
+export default async function AdminCategories(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/connexion?next=/admin/categories');const {data:p}=await supabase.from('profiles').select('role,is_active').eq('id',user.id).maybeSingle();if(p?.role!=='admin'||!p.is_active)redirect('/');const {data:categories,error}=await supabase.from('categories').select('id,name,slug,sort_order').order('sort_order');return <main className="shell"><header className="header"><Link href="/admin" className="brand">Vendokit Admin</Link><Link href="/">Voir le site</Link></header><section className="features"><h1>Catégories</h1>{error?<p>Chargement impossible.</p>:<div className="cards">{categories?.map(c=><article key={c.id}><b>{c.name}</b><p>/{c.slug} · ordre {c.sort_order}</p></article>)}</div>}<CategoryManager/></section></main>;}
