@@ -1,0 +1,12 @@
+'use client';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+function LoginForm() {
+ const params=useSearchParams(); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage('');const supabase=createClient();const {error}=await supabase.auth.signInWithPassword({email,password});setBusy(false);if(error){setMessage('Adresse e-mail ou mot de passe incorrect.');return;}window.location.assign(params.get('next')||'/profil');}
+ async function google(){setBusy(true);const supabase=createClient();const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/auth/callback?next='+encodeURIComponent(params.get('next')||'/profil')}});if(error){setMessage('La connexion Google est momentanément indisponible.');setBusy(false);}}
+ return <main className="auth-shell"><section className="auth-card"><Link href="/" className="brand">Vendokit</Link><span className="eyebrow">HEUREUX DE TE REVOIR</span><h1>Connexion</h1><p>Connecte-toi pour retrouver tes achats et tes commandes.</p><form onSubmit={submit}><label htmlFor="email">Adresse e-mail</label><input id="email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="toi@exemple.com"/><label htmlFor="password">Mot de passe</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Ton mot de passe"/><div className="auth-forgot"><Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link></div><button className="cta auth-submit" disabled={busy}>{busy?'Connexion…':'Se connecter'}</button></form><button className="auth-google" onClick={()=>void google()} disabled={busy}>Continuer avec Google</button>{message&&<p role="alert" className="auth-error">{message}</p>}<p className="auth-bottom">Pas encore de compte ? <Link href={'/inscription'+(params.get('next')?'?next='+encodeURIComponent(params.get('next')!):'')}>Créer un compte</Link></p></section></main>;
+}
+export default function Page(){return <Suspense><LoginForm/></Suspense>;}
